@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keyword Toolkit</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@400;500&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --panel: #16161a;
+    --card: #1e1e24;
+    --border: #2e2e38;
+    --accent: #38bdf8;
+    --accent2: #7dd3fc;
+    --accent3: #ff9f6a;
+    --text: #e8e8f0;
+    --muted: #7070888;
+    --muted2: #555568;
+    --green: #38bdf8;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.2);
+    padding: 4px 14px;
+    border-radius: 99px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: #fff;
+  }
+  h1 span { color: var(--accent); }
+  .header-sub {
+    margin-top: 10px;
+    font-size: 15px;
+    color: #666678;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Process tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: #666678;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: #444456; color: var(--text); }
+  .tab-btn.active {
+    background: rgba(56,189,248,0.07);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .tab-num {
+    display: inline-flex;
+    width: 22px; height: 22px;
+    align-items: center; justify-content: center;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    background: rgba(56,189,248,0.15);
+  }
+  .tab-btn:not(.active) .tab-num {
+    background: rgba(255,255,255,0.07);
+    color: #888;
+  }
+
+  /* Process panels */
+  .process-panel { display: none; }
+  .process-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #555568;
+    margin-bottom: 14px;
+  }
+
+  /* Labels */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #9090a8;
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Inputs */
+  textarea, select, input[type="text"] {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    resize: vertical;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  textarea:focus, select:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.1);
+  }
+  textarea { min-height: 100px; }
+  textarea.tall { min-height: 130px; }
+  select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; }
+  select option { background: #1e1e24; }
+
+  /* Read-only output */
+  .output-field {
+    width: 100%;
+    background: #111115;
+    border: 1px solid #2a2a36;
+    border-radius: 8px;
+    color: #c8c8e0;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    min-height: 100px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: text;
+    user-select: all;
+  }
+  .output-field.empty { color: #444458; }
+
+  /* Counters row */
+  .counters-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .counter-box {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+  .counter-label { font-size: 10px; font-family: 'DM Mono', monospace; color: #555568; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .counter-value { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--accent2); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+  }
+  .btn:hover { background: rgba(255,255,255,0.05); border-color: #444456; }
+  .btn-primary {
+    background: rgba(56,189,248,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-primary:hover { background: rgba(56,189,248,0.18); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; }
+
+  /* Status badge */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid transparent;
+  }
+  .status-ok { background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.25); color: var(--accent); }
+  .status-trimmed { background: rgba(106,184,255,0.08); border-color: rgba(106,184,255,0.25); color: var(--accent2); }
+  .status-empty { background: rgba(255,255,255,0.03); border-color: var(--border); color: #555568; }
+
+  /* Status indicators row */
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Process layout grid */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Section heading inside panel */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #444458;
+    margin-bottom: 10px;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Table */
+  .preview-table-wrap {
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-top: 12px;
+  }
+  .preview-table-wrap::-webkit-scrollbar { width: 6px; }
+  .preview-table-wrap::-webkit-scrollbar-track { background: transparent; }
+  .preview-table-wrap::-webkit-scrollbar-thumb { background: #333344; border-radius: 99px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: 'DM Mono', monospace; }
+  thead th {
+    background: #111115;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #555568;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody td { padding: 9px 14px; color: #a0a0bc; vertical-align: top; }
+  tbody td:first-child { color: var(--text); }
+  .tag-space { color: var(--accent); font-size: 10px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.2); padding: 1px 6px; border-radius: 4px; }
+  .tag-nospace { color: var(--accent3); font-size: 10px; background: rgba(255,159,106,0.08); border: 1px solid rgba(255,159,106,0.2); padding: 1px 6px; border-radius: 4px; }
+
+  /* Copy flash */
+  .copy-flash {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #000;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 24px;
+    border-radius: 99px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 1000;
+  }
+  .copy-flash.show { opacity: 1; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #444458;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .empty-icon { font-size: 28px; margin-bottom: 8px; }
+
+  /* Custom input show/hide */
+  .custom-sep-wrap { margin-top: 10px; display: none; }
+  .custom-sep-wrap.visible { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <div class="header">
+    <!-- Draup Logo — base64 embedded -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px;">
+      <img src="data:image/png;base64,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" width="56" height="56" alt="Draup" style="display:block;object-fit:contain;opacity:0.9;">>
+      <span style="font-family:'Nunito',sans-serif;font-size:clamp(32px,5vw,52px);font-weight:900;color:#ffffff;letter-spacing:-0.02em;line-height:1;">draup</span>
+    </div>
+    <div class="header-tag">Recruiter Toolkit v1.0</div>
+    <h1>Keyword <span>Toolkit</span></h1>
+    <div class="header-sub">4 processes · join · trim · generate · headcount</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">
+      <span class="tab-num">01</span> Join Text
+    </button>
+    <button class="tab-btn" onclick="switchTab(1)">
+      <span class="tab-num">02</span> Boolean Keywords Trim
+    </button>
+    <button class="tab-btn" onclick="switchTab(2)">
+      <span class="tab-num">03</span> Company Keywords Generator
+    </button>
+    <button class="tab-btn" onclick="switchTab(3)">
+      <span class="tab-num">04</span> Headcount Analyser
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PROCESS 1: JOIN TEXT
+  ════════════════════════════════════════════ -->
+  <div class="process-panel active" id="panel-0">
+    <div class="two-col">
+
+      <!-- Left: Inputs -->
+      <div>
+        <div class="card">
+          <div class="card-title">Text Box 1 · User Input</div>
+          <label>Enter text (each line will be joined)</label>
+          <textarea id="p1-input" class="tall" placeholder="Enter text (each line will be joined)...&#10;John&#10;Smith"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Text Box 2 · Merge Options</div>
+          <label>Separator</label>
+          <select id="p1-sep" onchange="toggleCustomSep()">
+            <option value=" ">Space</option>
+            <option value=",">Comma (,)</option>
+            <option value=", ">Comma + Space (, )</option>
+            <option value=" and ">And ( and )</option>
+            <option value="custom">Custom...</option>
+          </select>
+          <div class="custom-sep-wrap" id="custom-sep-wrap">
+            <label style="margin-top:10px">Custom separator</label>
+            <input type="text" id="p1-custom-sep" placeholder="e.g.  |  or  ;  or  /  ">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="joinText()">Join Text</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Output -->
+      <div>
+        <div class="card" style="height:100%">
+          <div class="card-title">Text Box 3 · Merged Output</div>
+          <label>Result (read-only · click to select all)</label>
+          <div class="output-field empty" id="p1-output" onclick="selectOutput(this)">Output will appear here...</div>
+          <div class="btn-row">
+            <button class="btn" onclick="copyOutput('p1-output')">⎘ Copy Result</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PROCESS 2: BOOLEAN KEYWORDS TRIM
+  ════════════════════════════════════════════ -->
+  <div class="process-panel" id="panel-1">
+    <div class="two-col">
+
+      <!-- Left: Input -->
+      <div>
+        <div class="card">
+          <div class="card-title">Boolean Input</div>
+          <label>Paste Boolean keywords with OR operators</label>
+          <textarea id="p2-input" class="tall" placeholder='Enter Boolean keywords with OR operators...&#10;"Client BMW" OR "Client:BMW" OR "Project BMW"' oninput="updateP2Counters()"></textarea>
+
+          <div class="counters-row">
+            <div class="counter-box">
+              <div class="counter-label">Input Length</div>
+              <div class="counter-value" id="p2-len">0</div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-label">OR Count</div>
+              <div class="counter-value" id="p2-or">0</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="smartTrim()">Process</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Output -->
+      <div>
+        <div class="card">
+          <div class="card-title">Output · Trimmed if over 500 chars</div>
+          <label>Result (read-only)</label>
+          <div class="output-field empty" id="p2-output" onclick="selectOutput(this)">Output will appear here...</div>
+
+          <div class="status-row">
+            <div class="counter-box" style="max-width:120px">
+              <div class="counter-label">Output Length</div>
+              <div class="counter-value" id="p2-out-len">—</div>
+            </div>
+            <span class="status-badge status-empty" id="p2-status">Waiting</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn" onclick="copyOutput('p2-output')">⎘ Copy Result</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PROCESS 3: COMPANY KEYWORDS GENERATOR
+  ════════════════════════════════════════════ -->
+  <div class="process-panel" id="panel-2">
+
+    <div class="two-col">
+      <!-- Left: Input -->
+      <div>
+        <div class="card">
+          <div class="card-title">Company Names Input</div>
+          <label>Enter company names (one per line)</label>
+          <textarea id="p3-input" class="tall" placeholder="Enter company names (one per line)...&#10;1 Up Nutrition&#10;Verily Life Science&#10;Tesla" oninput="updateP3Counters()"></textarea>
+
+          <div class="counters-row">
+            <div class="counter-box">
+              <div class="counter-label">Companies</div>
+              <div class="counter-value" id="p3-companies">0</div>
+            </div>
+            <div class="counter-box">
+              <div class="counter-label">Total Rows</div>
+              <div class="counter-value" id="p3-rows">0</div>
+            </div>
+          </div>
+
+          <label for="p3-filter">Show format</label>
+          <select id="p3-filter" onchange="p3ApplyFilter()">
+            <option value="all">Both (With Space + No Space)</option>
+            <option value="With Space">With Space only</option>
+            <option value="No Space">No Space only</option>
+          </select>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="generateKeywords()">Generate Keywords</button>
+            <button class="btn" id="p3-dl-btn" onclick="downloadCSV()" disabled style="opacity:0.4;cursor:not-allowed">📥 Download CSV</button>
+          </div>
+          <div id="p3-status-msg" style="margin-top:12px;font-family:'DM Mono',monospace;font-size:12px;color:#555568;"></div>
+        </div>
+      </div>
+
+      <!-- Right: preview info -->
+      <div>
+        <div class="card">
+          <div class="card-title">About the Patterns</div>
+          <div style="font-size:13px;color:#888;line-height:1.8;font-family:'DM Mono',monospace;">
+            Client, Project, Customer and Worked with variations, joined with OR.<br><br>
+            <span style="color:var(--accent)">With Space</span> keeps the spacing, e.g. "Client : Whistl Ltd".<br>
+            <span style="color:var(--accent3)">No Space</span> removes all spaces, e.g. "Client:WhistlLtd", and drops repeats.<br><br>
+            Use <strong>Show format</strong> to filter the preview and download.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview table -->
+    <div class="card">
+      <div class="card-title">Data Preview</div>
+      <div id="p3-table-wrap">
+        <div class="empty-state">
+          <div class="empty-icon">⬡</div>
+          Enter company names and click <strong>Generate Keywords</strong> to see a preview.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PROCESS 4: HEADCOUNT ANALYSER
+  ════════════════════════════════════════════ -->
+  <div class="process-panel" id="panel-3">
+    <div class="two-col">
+      <!-- Left -->
+      <div>
+        <div class="card">
+          <div class="card-title">File Upload</div>
+          <label>Upload file — Excel, CSV, or JSON</label>
+          <div class="p4-dropzone" id="p4-dropzone" onclick="document.getElementById('p4-file-input').click()" ondragover="p4DragOver(event)" ondragleave="p4DragLeave(event)" ondrop="p4Drop(event)">
+            <div class="p4-drop-icon">⬆</div>
+            <div class="p4-drop-label">Click to browse or drag &amp; drop</div>
+            <div class="p4-drop-sub">Supports .xlsx · .xls · .csv · .json</div>
+          </div>
+          <input type="file" id="p4-file-input" accept=".xlsx,.xls,.csv,.json" style="display:none" onchange="p4HandleFile(this.files[0])">
+          <div id="p4-file-info" class="p4-file-info" style="display:none">
+            <span class="p4-file-icon">📄</span>
+            <div>
+              <div id="p4-file-name" style="color:var(--text);font-size:13px;font-weight:500"></div>
+              <div id="p4-file-meta" style="color:#555568;font-size:11px;margin-top:2px;font-family:'DM Mono',monospace"></div>
+            </div>
+            <button class="p4-clear-btn" onclick="p4Reset()">✕</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Options</div>
+          <label>Top N subsidiaries per company</label>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+            <select id="p4-topn-select" onchange="p4ToggleCustomN()" style="flex:1">
+              <option value="all">All rows</option>
+              <option value="5">Top 5</option>
+              <option value="10">Top 10</option>
+              <option value="20">Top 20</option>
+              <option value="custom">Custom…</option>
+            </select>
+            <input type="number" id="p4-custom-n" min="1" max="9999" placeholder="e.g. 15" style="flex:1;display:none" />
+          </div>
+
+          <label for="p4-min-hc">Minimum headcount (show only subsidiaries with at least)</label>
+          <input type="number" id="p4-min-hc" class="p4-num" min="0" step="1" placeholder="e.g. 100 (blank = no minimum)" style="margin-bottom:14px" />
+          <div id="p4-min-hint" style="margin:-8px 0 14px;font-family:'DM Mono',monospace;font-size:11px;color:#555568">Hides every row whose headcount is below this, the company's own row included. Rows with an empty headcount (the client name listed as a subsidiary) are always shown. Each kept row still shows its headcount. Uses the total_linkedin_headcount column (or any column named headcount / employees).</div>
+
+          <label for="p4-max-words">Keyword length (trim long keywords to)</label>
+          <select id="p4-max-words" onchange="p4OptionsChanged()">
+            <option value="3" selected>Up to 3 words</option>
+            <option value="4">Up to 4 words</option>
+            <option value="0">No limit</option>
+          </select>
+          <div id="p4-maxw-hint" style="margin:6px 0 14px;font-family:'DM Mono',monospace;font-size:11px;color:#555568">Only keywords longer than this are cut, keeping the first words. A legal suffix or a trailing "of" / "the" left at the cut is dropped, so Globe Life Family Heritage Division becomes Globe Life Family.</div>
+
+          <label class="p4-check" for="p4-strip-sym">
+            <input type="checkbox" id="p4-strip-sym" onchange="p4OptionsChanged()">
+            <span>ASCII symbols remover</span>
+          </label>
+          <div id="p4-strip-hint" style="margin:6px 0 14px;font-family:'DM Mono',monospace;font-size:11px;color:#555568">Cleans the keywords only: accented letters become plain letters (é to e), and symbols such as ® ™ © ! ? # / are dropped. Keeps letters, digits, spaces and &amp; . ' -. The Subsidiary column is left as it is.</div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="p4Analyse()">⚡ Analyse</button>
+            <button class="btn" id="p4-dl-btn" onclick="p4DownloadExcel()" disabled style="opacity:0.4;cursor:not-allowed">📥 Download Excel</button>
+          </div>
+          <div id="p4-status-msg" style="margin-top:12px;font-family:'DM Mono',monospace;font-size:12px;color:#555568;"></div>
+        </div>
+      </div>
+      <!-- Right: Stats -->
+      <div>
+        <div class="card" style="height:100%">
+          <div class="card-title">File Stats</div>
+          <div id="p4-stats-empty" class="empty-state"><div class="empty-icon">📊</div>Upload a file to see column stats.</div>
+          <div id="p4-stats-panel" style="display:none">
+            <div class="counters-row" style="margin-bottom:14px">
+              <div class="counter-box"><div class="counter-label">Total Rows</div><div class="counter-value" id="p4-stat-rows">—</div></div>
+              <div class="counter-box"><div class="counter-label">Unique Subsidiaries</div><div class="counter-value" id="p4-stat-subs">—</div></div>
+              <div class="counter-box"><div class="counter-label">Unique Companies</div><div class="counter-value" id="p4-stat-cos">—</div></div>
+            </div>
+            <div class="section-label">Detected Columns</div>
+            <div id="p4-col-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Results -->
+    <div class="card" id="p4-results-card" style="display:none">
+      <div class="card-title" id="p4-results-title">Top Results</div>
+      <div id="p4-table-wrap"><div class="empty-state"><div class="empty-icon">⬡</div>Results will appear here after analysis.</div></div>
+    </div>
+  </div>
+
+</div><!-- end app-wrapper -->
+
+<style>
+.p4-dropzone{border:2px dashed var(--border);border-radius:10px;padding:32px 20px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:12px;background:var(--panel)}
+.p4-dropzone:hover,.p4-dropzone.drag-over{border-color:var(--accent);background:rgba(56,189,248,0.04)}
+.p4-drop-icon{font-size:28px;margin-bottom:8px;color:var(--accent);opacity:0.7}
+.p4-drop-label{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.p4-drop-sub{font-family:'DM Mono',monospace;font-size:11px;color:#555568;letter-spacing:0.05em}
+.p4-file-info{display:flex;align-items:center;gap:10px;background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.2);border-radius:8px;padding:10px 14px;margin-top:8px}
+.p4-file-icon{font-size:20px}
+.p4-clear-btn{margin-left:auto;background:none;border:none;color:#555568;cursor:pointer;font-size:14px;padding:4px 8px;border-radius:4px;transition:color 0.15s}
+.p4-clear-btn:hover{color:var(--text)}
+.p4-col-tag{font-family:'DM Mono',monospace;font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid var(--border);color:#888}
+.p4-col-tag.matched{background:rgba(56,189,248,0.08);border-color:rgba(56,189,248,0.3);color:var(--accent)}
+.p4-rank{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;background:rgba(56,189,248,0.1);color:var(--accent);border:1px solid rgba(56,189,248,0.2)}
+.p4-rank.gold{background:rgba(255,215,0,0.12);color:#ffd700;border-color:rgba(255,215,0,0.3)}
+.p4-rank.silver{background:rgba(192,192,192,0.1);color:#c0c0c0;border-color:rgba(192,192,192,0.3)}
+.p4-rank.bronze{background:rgba(205,127,50,0.1);color:#cd7f32;border-color:rgba(205,127,50,0.3)}
+.p4-bar-wrap{display:flex;align-items:center;gap:8px}
+.p4-bar-bg{flex:1;height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.p4-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width 0.4s ease}
+input.p4-num{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:12px 14px;outline:none;transition:border-color 0.2s;display:block}
+input.p4-num:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,0.1)}
+.p4-hc-val{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent2);white-space:nowrap;min-width:54px;text-align:right}
+label.p4-check{display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;color:var(--text);font-size:13px}
+label.p4-check input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+</style>
+
+<!-- Copy flash -->
+<div class="copy-flash" id="copy-flash">Copied to clipboard!</div>
+
+<script>
+// ─── Tab switching ────────────────────────────────────────────
+const tabs = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.process-panel');
+
+function switchTab(i) {
+  tabs.forEach((t,idx) => t.classList.toggle('active', idx===i));
+  panels.forEach((p,idx) => p.classList.toggle('active', idx===i));
+}
+
+// ─── Utility ─────────────────────────────────────────────────
+function showCopyFlash() {
+  const el = document.getElementById('copy-flash');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function copyOutput(id) {
+  const el = document.getElementById(id);
+  const text = el.dataset.value || '';
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(showCopyFlash).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta); showCopyFlash();
+  });
+}
+
+function selectOutput(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+function setOutput(id, text) {
+  const el = document.getElementById(id);
+  if (!text) {
+    el.textContent = 'Output will appear here...';
+    el.classList.add('empty');
+    el.dataset.value = '';
+  } else {
+    el.textContent = text;
+    el.classList.remove('empty');
+    el.dataset.value = text;
+  }
+}
+
+// ─── PROCESS 1: JOIN TEXT ─────────────────────────────────────
+function toggleCustomSep() {
+  const sel = document.getElementById('p1-sep').value;
+  const wrap = document.getElementById('custom-sep-wrap');
+  wrap.classList.toggle('visible', sel === 'custom');
+}
+
+function joinText() {
+  const raw = document.getElementById('p1-input').value;
+  const sepVal = document.getElementById('p1-sep').value;
+  const sep = sepVal === 'custom'
+    ? (document.getElementById('p1-custom-sep').value)
+    : sepVal;
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  if (!lines.length) return;
+  const result = lines.join(sep);
+  setOutput('p1-output', result);
+}
+
+// ─── PROCESS 2: BOOLEAN TRIM ──────────────────────────────────
+function updateP2Counters() {
+  const val = document.getElementById('p2-input').value;
+  document.getElementById('p2-len').textContent = val.length;
+  const orCount = val ? (val.match(/ OR /g) || []).length : 0;
+  document.getElementById('p2-or').textContent = orCount;
+}
+
+function smartTrim() {
+  const input = document.getElementById('p2-input').value.trim();
+  if (!input) return;
+
+  let result, trimmed;
+  if (input.length <= 500) {
+    result = input;
+    trimmed = false;
+  } else {
+    let cut = input.substring(0, 500);
+    const lastOr = cut.lastIndexOf(' OR ');
+    if (lastOr > 0) {
+      cut = cut.substring(0, lastOr);
+    }
+    result = cut;
+    trimmed = true;
+  }
+
+  setOutput('p2-output', result);
+  document.getElementById('p2-out-len').textContent = result.length;
+
+  const badge = document.getElementById('p2-status');
+  if (trimmed) {
+    badge.className = 'status-badge status-trimmed';
+    badge.textContent = '✓ Trimmed';
+  } else {
+    badge.className = 'status-badge status-ok';
+    badge.textContent = '✓ OK';
+  }
+}
+
+// ─── PROCESS 3: COMPANY KEYWORDS ──────────────────────────────
+const PATTERNS_SPACE = [
+  'Client ', 'Client:', 'Client: ', 'Client :', 'Client : ',
+  'Project ', 'Project', 'Project for ', 'Client - ', 'Client -',
+  'Customer ', 'Customer:', 'Customer: ', 'Customer :', 'Customer : ',
+  'ProjectFor ', 'Workedwith ', 'Customer -', 'Worked with '
+];
+function removeSpaces(str) {
+  return str.replace(/\s+/g, '');
+}
+
+function generateBoolean(company, noSpace) {
+  const terms = PATTERNS_SPACE.map(p =>
+    noSpace ? removeSpaces(p + company) : p + company);
+  return [...new Set(terms)].map(t => `"${t}"`).join(' OR ');
+}
+
+let p3Data = [];
+
+function p3Filtered() {
+  const f = document.getElementById('p3-filter').value;
+  return f === 'all' ? p3Data : p3Data.filter(r => r.format === f);
+}
+
+function p3ApplyFilter() {
+  updateP3Counters();
+  if (!p3Data.length) return;
+  renderTable();
+  document.getElementById('p3-status-msg').innerHTML =
+    `<span style="color:var(--accent)">✓ Ready to download</span> &nbsp;(${p3Filtered().length} rows)`;
+}
+
+function updateP3Counters() {
+  const lines = getCompanyLines();
+  document.getElementById('p3-companies').textContent = lines.length;
+  document.getElementById('p3-rows').textContent = lines.length * (document.getElementById('p3-filter').value === 'all' ? 2 : 1);
+}
+
+function getCompanyLines() {
+  return document.getElementById('p3-input').value
+    .split('\n').map(l => l.trim()).filter(l => l.length > 0);
+}
+
+function generateKeywords() {
+  const companies = getCompanyLines();
+  if (!companies.length) return;
+
+  p3Data = [];
+  companies.forEach(co => {
+    const kwSpace = generateBoolean(co, false);
+    const kwNoSpace = generateBoolean(co, true);
+    const liSpace = `"${co}"`;
+    const liNoSpace = `"${removeSpaces(co)}"`;
+    p3Data.push({ company: co, format: 'With Space', keyword: kwSpace, linkedin: liSpace });
+    p3Data.push({ company: removeSpaces(co), format: 'No Space', keyword: kwNoSpace, linkedin: liNoSpace });
+  });
+
+  renderTable();
+  document.getElementById('p3-status-msg').innerHTML =
+    `<span style="color:var(--accent)">✓ Ready to download</span> &nbsp;(${p3Filtered().length} rows)`;
+
+  const dlBtn = document.getElementById('p3-dl-btn');
+  dlBtn.disabled = false;
+  dlBtn.style.opacity = '1';
+  dlBtn.style.cursor = 'pointer';
+}
+
+function renderTable() {
+  const wrap = document.getElementById('p3-table-wrap');
+  if (!p3Data.length) return;
+
+  let html = `<div class="preview-table-wrap"><table>
+    <thead><tr>
+      <th>Company</th><th>Format</th><th>Main Keyword (preview)</th><th>LinkedIn Keyword</th>
+    </tr></thead><tbody>`;
+
+  p3Filtered().forEach(row => {
+    const preview = row.keyword.length > 80 ? row.keyword.substring(0, 80) + '…' : row.keyword;
+    const tag = row.format === 'With Space'
+      ? `<span class="tag-space">With Space</span>`
+      : `<span class="tag-nospace">No Space</span>`;
+    html += `<tr>
+      <td>${escapeHtml(row.company)}</td>
+      <td>${tag}</td>
+      <td>${escapeHtml(preview)}</td>
+      <td>${escapeHtml(row.linkedin)}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── Save file (works on the published page and as a local file) ──
+const downloadsReady = window.claude && window.claude.use ? window.claude.use('downloads') : null;
+
+async function saveFile(filename, blob, statusId) {
+  const status = document.getElementById(statusId);
+  const say = (text, color) => { status.textContent = text; status.style.color = color; };
+  try {
+    if (downloadsReady) {
+      const downloads = await downloadsReady;
+      if (!downloads) { say('⚠ Download is not available in this view.', '#ff9f6a'); return; }
+      await downloads.save({ filename, data: blob });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    say('✓ Download started!', '#7dd3fc');
+  } catch (err) {
+    say(err.code === 'declined' ? 'Download cancelled.' : '⚠ Download failed: ' + (err.message || err.code), '#ff9f6a');
+  }
+}
+
+function downloadCSV() {
+  if (!p3Data.length) return;
+  const header = 'Company Name,Format,Main Keyword,LinkedIn Keyword';
+  const rows = p3Filtered().map(r => {
+    const fields = [r.company, r.format, r.keyword, r.linkedin];
+    return fields.map(f => `"${f.replace(/"/g,'""')}"`).join(',');
+  });
+  const csv = '\uFEFF' + [header, ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  saveFile('company_keywords.csv', blob, 'p3-status-msg');
+}
+</script>
+
+<!-- Footer -->
+<footer style="
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid #2e2e38;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: #444458;
+  max-width: 1400px;
+  margin: 0 auto;
+">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img src="data:image/png;base64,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" width="18" height="18" alt="Draup" style="display:block;object-fit:contain;opacity:0.9;">>
+    <a href="https://draup.com" target="_blank" style="color:#38bdf8;text-decoration:none;letter-spacing:0.05em;">draup.com</a>
+  </div>
+  <div style="letter-spacing:0.05em;">
+    Design by <span style="color:#7070a0;">Gm</span>
+  </div>
+</footer>
+
+<script>
+// ─── PROCESS 4: HEADCOUNT ANALYSER ───────────────────────────
+let p4RawData = [], p4ResultData = [];
+
+function p4DragOver(e){e.preventDefault();document.getElementById('p4-dropzone').classList.add('drag-over')}
+function p4DragLeave(){document.getElementById('p4-dropzone').classList.remove('drag-over')}
+function p4Drop(e){e.preventDefault();document.getElementById('p4-dropzone').classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f)p4HandleFile(f)}
+function p4ToggleCustomN(){const s=document.getElementById('p4-topn-select').value;document.getElementById('p4-custom-n').style.display=s==='custom'?'block':'none'}
+function p4GetTopN(){const s=document.getElementById('p4-topn-select').value;if(s==='all')return 0;if(s==='custom'){const v=parseInt(document.getElementById('p4-custom-n').value,10);return isNaN(v)||v<1?5:v}return parseInt(s,10)}
+
+function p4HandleFile(file){
+  if(!file)return;
+  const ext=file.name.split('.').pop().toLowerCase();
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      let rows=[];
+      if(ext==='json'){rows=JSON.parse(e.target.result);if(!Array.isArray(rows))rows=[];}
+      else if(ext==='csv'){rows=p4ParseCSV(e.target.result);}
+      else{const data=new Uint8Array(e.target.result);const wb=XLSX.read(data,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{defval:''});}
+      p4RawData=rows;p4ShowFileInfo(file,rows);p4ShowStats(rows);
+    }catch(err){p4SetStatus('⚠ Parse error: '+err.message,'#ff9f6a');}
+  };
+  if(ext==='json'||ext==='csv')reader.readAsText(file);else reader.readAsArrayBuffer(file);
+}
+
+function p4ParseCSV(text){
+  const lines=text.trim().split(/\r?\n/);if(!lines.length)return[];
+  const headers=p4CSVSplit(lines[0]);
+  return lines.slice(1).map(line=>{const vals=p4CSVSplit(line);const obj={};headers.forEach((h,i)=>{obj[h.trim()]=(vals[i]||'').trim()});return obj});
+}
+function p4CSVSplit(line){const r=[];let cur='',inQ=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){inQ=!inQ}else if(c===','&&!inQ){r.push(cur);cur=''}else cur+=c}r.push(cur);return r}
+
+function p4ShowFileInfo(file,rows){
+  document.getElementById('p4-dropzone').style.display='none';
+  document.getElementById('p4-file-info').style.display='flex';
+  document.getElementById('p4-file-name').textContent=file.name;
+  document.getElementById('p4-file-meta').textContent=rows.length+' rows · '+(file.size/1024).toFixed(1)+' KB';
+}
+function p4ShowStats(rows){
+  document.getElementById('p4-stats-empty').style.display='none';
+  document.getElementById('p4-stats-panel').style.display='block';
+  const cols=rows.length?Object.keys(rows[0]):[];
+  const REQUIRED=['Client Name','Company Name','Accounts','Subsidiary','total_linkedin_headcount','S.No.'];
+  document.getElementById('p4-stat-rows').textContent=rows.length.toLocaleString();
+  document.getElementById('p4-stat-subs').textContent=new Set(rows.map(r=>p4Field(r,'Subsidiary')||'')).size.toLocaleString();
+  document.getElementById('p4-stat-cos').textContent=new Set(rows.map(r=>p4Field(r,'Client Name')||p4Field(r,'Company Name')||p4Field(r,'Accounts')||'')).size.toLocaleString();
+  document.getElementById('p4-col-list').innerHTML=cols.map(c=>{
+    const m=REQUIRED.some(req=>req.toLowerCase()===c.toLowerCase());
+    return '<span class="p4-col-tag '+(m?'matched':'')+'">' +escapeHtml(c)+'</span>';
+  }).join('');
+}
+function p4Reset(){
+  p4RawData=[];p4ResultData=[];
+  document.getElementById('p4-dropzone').style.display='';
+  document.getElementById('p4-file-info').style.display='none';
+  document.getElementById('p4-file-input').value='';
+  document.getElementById('p4-min-hc').value='';
+  document.getElementById('p4-stats-empty').style.display='';
+  document.getElementById('p4-stats-panel').style.display='none';
+  document.getElementById('p4-results-card').style.display='none';
+  document.getElementById('p4-status-msg').textContent='';
+  const b=document.getElementById('p4-dl-btn');b.disabled=true;b.style.opacity='0.4';b.style.cursor='not-allowed';
+}
+function p4Field(row,name){const k=Object.keys(row).find(k=>k.toLowerCase()===name.toLowerCase());return k?row[k]:undefined}
+// headcount column: total_linkedin_headcount first, otherwise any column named headcount / employees / staff
+function p4HcKey(row){const ks=Object.keys(row);return ks.find(k=>k.toLowerCase()==='total_linkedin_headcount')||ks.find(k=>/head\s*_?count|employee|staff/i.test(k))}
+
+// ─── ANALYSE ─────────────────────────────────────────────────
+function p4Analyse(){
+  if(!p4RawData.length){p4SetStatus('⚠ No file uploaded yet.','#ff9f6a');return}
+  const topN=p4GetTopN();
+  const sample=p4RawData[0];
+  const company=r=>p4Field(r,'Client Name')??p4Field(r,'Company Name')??p4Field(r,'Accounts');
+  const missing=[];
+  if(company(sample)===undefined)missing.push('Company Name (or Accounts)');
+  if(p4Field(sample,'Subsidiary')===undefined)missing.push('Subsidiary');
+  if(missing.length){p4SetStatus('⚠ Missing columns: '+missing.join(', '),'#ff9f6a');return}
+  const hcKey=p4HcKey(sample);
+  const hasHC=hcKey!==undefined;
+  const minRaw=parseInt(document.getElementById('p4-min-hc').value,10);
+  const minHC=isNaN(minRaw)||minRaw<0?0:minRaw;
+
+  const parsed=p4RawData.map(row=>({
+    sno:p4Field(row,'S.No.')??p4Field(row,'S.No')??'',
+    company:String(company(row)||'').trim(),
+    subsidiary:String(p4Field(row,'Subsidiary')||'').trim(),
+    headcountRaw:hasHC?String(row[hcKey]??'').trim():'',
+    headcount:hasHC?(Number(String(row[hcKey]||'0').replace(/,/g,''))||0):0
+  })).filter(r=>r.company);
+
+  const hasSno=parsed.some(r=>r.sno!=='');
+  const companyOrder=[];const grouped=new Map();
+  parsed.forEach(r=>{if(!grouped.has(r.company)){grouped.set(r.company,[]);companyOrder.push(r.company)}grouped.get(r.company).push(r)});
+
+  p4ResultData=[];let hiddenByMin=0;
+  companyOrder.forEach(co=>{
+    let subs=grouped.get(co).filter(r=>r.subsidiary);
+    if(hasHC)subs.sort((a,b)=>b.headcount-a.headcount);
+    // the company name itself always comes first; add it if the file does not list it
+    const key=v=>p4Keyword(v).toLowerCase();
+    let own=subs.find(r=>r.subsidiary.toLowerCase()===co.toLowerCase())||subs.find(r=>key(r.subsidiary)===key(co));
+    if(own)subs=subs.filter(r=>r!==own);
+    else own={sno:hasSno?null:'',company:co,subsidiary:co,headcountRaw:'',headcount:0};
+    if(hasHC&&minHC>0){const before=subs.length;subs=subs.filter(r=>r.headcount>=minHC);hiddenByMin+=before-subs.length}
+    if(hasHC&&topN)subs=subs.slice(0,topN);
+    // with a minimum set, the company's own row follows the same rule when it has a headcount;
+    // an empty headcount means it is only the client name listed as a subsidiary, and that row is always shown
+    const ownKept=!(hasHC&&minHC>0)||own.headcountRaw===''||own.headcount>=minHC;
+    if(!ownKept)hiddenByMin++;
+    p4ResultData.push(...(ownKept?[own]:[]),...subs);
+  });
+
+  p4RenderResults();
+  p4SetStatus('<span style="color:var(--accent)">✓ Done</span> &nbsp;· '+companyOrder.length+' companies · '+p4ResultData.length+' rows'+(hasHC?(minHC>0?' · headcount '+minHC.toLocaleString()+' or more ('+hiddenByMin.toLocaleString()+' rows below it hidden)':''):' · no headcount column found (looked for total_linkedin_headcount, headcount, employees), so the minimum and Top N were skipped'),hasHC?'':'#ff9f6a');
+  const b=document.getElementById('p4-dl-btn');b.disabled=false;b.style.opacity='1';b.style.cursor='pointer';
+}
+
+// ─── KEYWORD ENGINE ──────────────────────────────────────────
+const LOCATIONS=['south africa','hong kong','southeast asia','south america','north america','latin america','asia pacific','central eurasia','new zealand','saudi arabia','united kingdom','united states','sri lanka','middle east','america','europe','asia','africa','mena','emea','apac','uk','usa','us','india','china','japan','korea','vietnam','singapore','indonesia','malaysia','thailand','philippines','taiwan','australia','canada','mexico','méxico','brazil','brasil','chile','colombia','peru','perú','argentina','france','germany','deutschland','italy','italia','spain','españa','polska','poland','romania','tunisie','tunisia','slovakia','slovensko','česko','israel','ireland','latvia','lithuania','estonia','denmark','sweden','norway','finland','netherlands','belgium','austria','switzerland','portugal','greece','turkey','russia','ukraine','egypt','nigeria','kenya','pakistan','bangladesh','uae','macau'];
+const LOC='(?:'+LOCATIONS.join('|')+')';
+const LEGAL=/[\s,]+(?:incorporated|inc|limited|ltd|llc|llp|plc|pte|pvt|private|corporation|corp|co|gmbh|ag|s\.a|sa|n\.v|nv|b\.v|bv|a\/s|ab|as|srl|s\.p\.a|spa|kg|oy|se|sas)\.?$/i;
+
+function stripLegal(t){let p;do{p=t;t=t.replace(LEGAL,'').replace(/[\s,]+$/,'')}while(t!==p);return t}
+
+function p4Keyword(name){
+  let s=String(name||'').replace(/\?esko/g,'Česko').replace(/\s+/g,' ').trim();
+  let parent='';
+  // "(now X)" and ", an X Company"
+  let m=s.match(/\(\s*now\s+(?:part of\s+)?([^)]*)\)/i)||s.match(/,\s*an?\s+(.+?)\s+company\b/i);
+  if(m){parent=m[1].trim();s=s.replace(m[0],' ')}
+  s=s.replace(/\([^)]*\)?/g,' ');                       // other brackets
+  s=s.split(/\s*\|\s*|\s+[-–—]\s+/)[0];                 // text after | or " - "
+  const br=s.match(/^(.+?\s(?:A\/S|AG|SA|NV|AB))\s+.*\bbranch\s*$/i);
+  const keepSuffix=!!br;
+  if(br)s=br[1];
+  s=s.split(',')[0];                                    // text after a comma
+  s=s.replace(/[!@#%^*?~`$=+<>{}\[\]\\;:"_|]/g,' ').replace(/\s+/g,' ').trim();
+  s=s.replace(/(?:\s[A-Z]{2,}){4,}.*$/,m0=>/[a-z]/.test(s.replace(m0,''))?'':m0); // shouted slogans
+  s=s.replace(/\s+for business$/i,'');
+  const amp=s.indexOf(' & ');
+  if(amp>0&&s.slice(0,amp).split(' ').length>=3)s=s.slice(0,amp);
+  s=s.replace(/^the\s+/i,'');
+  if(!keepSuffix)s=stripLegal(s);
+  s=s.replace(new RegExp('\\s+in\\s+(?='+LOC+'(?!\\p{L}))','giu'),' ');
+  s=s.replace(new RegExp('\\s+electronics?(?=\\s+'+LOC+'(?!\\p{L}))','giu'),'');
+  s=s.replace(new RegExp('(\\s'+LOC+')\\s+electronics?$','iu'),'$1');
+  s=s.replace(/\bPharmaceuticals?\b/gi,'Pharma').replace(/\bLaboratories\b/gi,'Lab');
+  const words=s.split(' ');
+  if(words.length>1&&s===s.toUpperCase()&&words.some(w=>w.length>=6))
+    s=words.map(w=>w.charAt(0)+w.slice(1).toLowerCase()).join(' ');
+  // add the new/parent name only when the old name is a single word
+  if(parent&&s.split(' ').length===1){
+    parent=stripLegal(parent);
+    if(parent.toLowerCase()!==s.toLowerCase())s+=' '+parent;
+  }
+  s=s.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N})]+$/gu,'').trim();
+  return s.replace(/^samsung mobile/i,m0=>m0.replace(/\b[a-z]/g,c=>c.toUpperCase()));
+}
+
+function p4Boolean(k){
+  if(!k)return'';
+  const prefixes=['Client ','Client:','Client: ','Client :','Client : ','Project ','Project','Project for ','Client - ','Client -','Customer ','Customer:','Customer: ','Customer :','Customer : ','ProjectFor ','Workedwith ','Customer -','Worked with '];
+  return prefixes.map(p=>'"'+p+k+'"').join(' OR ');
+}
+
+// ASCII symbols remover: accents fold to plain letters, then anything that is not a letter, digit, space or & . ' - is dropped.
+// A name written only in another script would come out empty, so it is left as it was.
+const P4_FOLD={'ß':'ss','ø':'o','Ø':'O','ł':'l','Ł':'L','đ':'d','Đ':'D','æ':'ae','Æ':'AE','œ':'oe','Œ':'OE','ı':'i','þ':'th','Þ':'Th','ð':'d','Ð':'D'};
+function p4StripSymbols(s){
+  s=String(s||'').replace(/[‘’ʼ]/g,"'").replace(/[‐-―]/g,'-').replace(/[ßøØłŁđĐæÆœŒıþÞðÐ]/g,c=>P4_FOLD[c]);
+  s=s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const out=s.replace(/[^A-Za-z0-9 &.'\-]/g,' ').replace(/\s+/g,' ').trim();
+  return out||s.trim();
+}
+function p4Clean(k){const el=document.getElementById('p4-strip-sym');return el&&el.checked?p4StripSymbols(k):k}
+function p4OptionsChanged(){if(p4ResultData.length)p4RenderResults()}
+
+// Keyword length cap: only a keyword longer than N words is cut, to its first N words.
+// After the cut, a legal suffix (S.A., Inc) or a trailing connector (of, the, and) is dropped.
+const P4_TAIL=/^(?:of|the|and|&|for|de|del|la|le|der|von|van|du|des|di|da)$/i;
+const P4_ABBR=/^(?:[A-Za-z]\.)+[A-Za-z]?\.?$/;   // dotted tails such as S.A. or E.S.P
+function p4CapWords(k){
+  const sel=document.getElementById('p4-max-words');
+  const n=sel?parseInt(sel.value,10):0;
+  if(!n||!k)return k;
+  const w=k.split(' ');
+  if(w.length<=n)return k;
+  const cut=w.slice(0,n).join(' ');
+  let s=cut;
+  for(let i=0;i<4;i++){
+    const before=s;
+    s=stripLegal(s);
+    const ws=s.split(' ');
+    while(ws.length>1&&(P4_TAIL.test(ws[ws.length-1])||P4_ABBR.test(ws[ws.length-1])))ws.pop();
+    s=ws.join(' ');
+    if(s===before)break;
+  }
+  // "University of the West Indies": dropping "of the" would leave one word, so run on to the next real word
+  if(s.split(' ').length<2&&cut.split(' ').length>1){
+    let j=n;while(j<w.length-1&&P4_TAIL.test(w[j]))j++;
+    return w.slice(0,j+1).join(' ');
+  }
+  return s||cut;
+}
+
+function p4OutputRows(){
+  return p4ResultData.map((r,i)=>{
+    const k=p4CapWords(p4Clean(p4Keyword(r.subsidiary)));
+    return[r.sno===null?'':r.sno!==''?r.sno:i+1,r.company,r.subsidiary,k,k?'"'+k+'"':'',p4Boolean(k),r.headcountRaw===''?'':r.headcount];
+  });
+}
+const P4_HEADERS=['S.No.','Client Name','Subsidiary','TRIMMED Keyword','LinkedIn Keyword','Naukri Keyword','total_linkedin_headcount'];
+
+// ─── RENDER ──────────────────────────────────────────────────
+function p4RenderResults(){
+  document.getElementById('p4-results-card').style.display='block';
+  document.getElementById('p4-results-title').textContent='Results ('+p4ResultData.length+' rows)';
+  let html='<div class="preview-table-wrap"><table><thead><tr>'+P4_HEADERS.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>';
+  p4OutputRows().forEach(row=>{html+='<tr>'+row.map(v=>'<td style="word-break:break-word">'+escapeHtml(String(v))+'</td>').join('')+'</tr>'});
+  document.getElementById('p4-table-wrap').innerHTML=html+'</tbody></table></div>';
+}
+
+// ─── DOWNLOAD ────────────────────────────────────────────────
+function p4DownloadExcel(){
+  if(!p4ResultData.length)return;
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([P4_HEADERS,...p4OutputRows()]);
+  ws['!cols']=[{wch:8},{wch:32},{wch:48},{wch:32},{wch:34},{wch:120},{wch:26}];
+  XLSX.utils.book_append_sheet(wb,ws,'Keywords');
+  const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  saveFile('subsidiary_keywords.xlsx',new Blob([bytes]),'p4-status-msg');
+}
+
+function p4SetStatus(msg,color){const el=document.getElementById('p4-status-msg');el.innerHTML=msg;if(color)el.style.color=color}
+</script>
+</body>
+</html>
